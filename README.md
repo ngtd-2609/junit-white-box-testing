@@ -38,3 +38,26 @@ Hai yêu cầu sẽ được thực hiện theo từng issue và commit riêng:
 
 Sau khi có test, chạy `mvn clean verify`. Báo cáo JaCoCo được tạo tại
 `target/site/jacoco/index.html`.
+
+## Issue #1 — Bao phủ câu lệnh
+
+[`StatementCoverageTest`](src/test/java/StatementCoverageTest.java) dùng
+`countPositive(5, -3)` và kiểm tra kết quả bằng `assertEquals(1, ...)`.
+Lần lặp đầu chạy `count++`; lần lặp sau đi qua nhánh False. Sau `i++`,
+chương trình quay lại kiểm tra điều kiện vòng lặp, rồi trả về `count`.
+Vì vậy mọi câu lệnh trong phương thức đều được thực thi.
+
+Đã chạy JUnit thực tế: **1 test, 0 failure, 0 error, 0 skipped**.
+JaCoCo xác nhận instruction, line và branch coverage của `countPositive()`
+đều đạt **100%**. Theo phân tích luồng điều khiển, ca này bao phủ đường đi
+True–False, tức **1/4 = 25% Path Coverage**.
+
+Các tỷ lệ này áp dụng cho phương thức `countPositive()`. Constructor mặc định
+do Java sinh được JaCoCo hiển thị riêng và chưa được gọi; vì vậy tỷ lệ tổng
+cho toàn lớp có thể thấp hơn tỷ lệ của phương thức. Instruction coverage
+là độ phủ lệnh bytecode; line coverage là độ phủ dòng, không phải bộ đếm
+statement trực tiếp. Bao phủ câu lệnh được kết luận từ phân tích mã nguồn.
+
+GitHub Actions chạy JUnit và tạo báo cáo khi push hoặc mở pull request.
+Tải artifact `junit-jacoco-reports` tại tab **Actions**, rồi mở `index.html`
+trong thư mục báo cáo JaCoCo để xem kết quả của phương thức.
